@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pawnut - Score de Nutrition Canine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [step, setStep] = useState('home');
+            const [imageData, setImageData] = useState(null);
+            const [extractedData, setExtractedData] = useState({});
+            const [editedData, setEditedData] = useState({});
+            const [scoreResult, setScoreResult] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+            const [productDatabase, setProductDatabase] = useState(() => {
+                const saved = localStorage.getItem('pawnut_database');
+                return saved ? JSON.parse(saved) : [];
+            });
+
+            useEffect(() => {
+                localStorage.setItem('pawnut_database', JSON.stringify(productDatabase));
+            }, [productDatabase]);
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setImageData(reader.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const analyzeImage = async () => {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await fetch('/api/analyze-image', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image: imageData })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        setExtractedData(result.data);
+                        setEditedData(result.data);
+                        setStep('edit');
+                    } else {
+                        setError(result.error);
+                    }
+                } catch (err) {
+                    setError('Erreur lors de l\'analyse de l\'image');
+                }
+                setLoading(false);
+            };
+
+            const calculateScore = async () => {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await fetch('/api/calculate-score', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(editedData)
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        setScoreResult(result.result);
+                        
+                        // Save to database
+                        const newProduct = {
+                            id: Date.now(),
+                            ...editedData,
+                            ...result.result,
+                            date: new Date().toISOString()
+                        };
+                        setProductDatabase(prev => [newProduct, ...prev]);
+                        
+                        setStep('result');
+                    } else {
+                        setError(result.error);
+                    }
+                } catch (err) {
+                    setError('Erreur lors du calcul du score');
+                }
+                setLoading(false);
+            };
+
+            const exportToExcel = async () => {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await fetch('/api/export-excel', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            ...editedData,
+                            ...scoreResult
+                        })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        window.open(`/api/download/${result.filename}`, '_blank');
+                    } else {
+                        setError(result.error);
+                    }
+                } catch (err) {
+                    setError('Erreur lors de l\'export Excel');
+                }
+                setLoading(false);
+            };
+
+            const exportDatabaseToExcel = async () => {
+                setLoading(true);
+                setError(null);
+                try {
+                    const response = await fetch('/api/export-database', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ database: productDatabase })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        window.open(`/api/download/${result.filename}`, '_blank');
+                    } else {
+                        setError(result.error);
+                    }
+                } catch (err) {
+                    setError('Erreur lors de l\'export de la base de données');
+                }
+                setLoading(false);
+            };
+
+            const updateField = (field, value) => {
+                setEditedData(prev => ({
+                    ...prev,
+                    [field]: value
+                }));
+            };
+
+            const getRatingColor = (rating) => {
+                switch(rating) {
+                    case 'EXCELLENT': return 'text-green-600 bg-green-100';
+                    case 'TRÈS BON': return 'text-blue-600 bg-blue-100';
+                    case 'CORRECT': return 'text-yellow-600 bg-yellow-100';
+                    case 'MÉDIOCRE': return 'text-orange-600 bg-orange-100';
+                    case 'INSUFFISANT': return 'text-red-600 bg-red-100';
+                    case 'DANGEREUX': return 'text-red-800 bg-red-200';
+                    default: return 'text-gray-600 bg-gray-100';
+                }
+            };
+
+            const getRatingStars = (score) => {
+                if (score >= 90) return '⭐⭐⭐⭐⭐';
+                if (score >= 75) return '⭐⭐⭐⭐';
+                if (score >= 60) return '⭐⭐⭐';
+                if (score >= 45) return '⭐⭐';
+                if (score >= 30) return '⭐';
+                return '⚠️';
+            };
+
+            return (
+                <div className="min-h-screen pb-20">
+                    {/* Header */}
+                    <header className="gradient-bg text-white py-4 px-4 sticky top-0 z-50 shadow-lg">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h1 className="text-xl font-bold">🐾 Pawnut</h1>
+                                <p className="text-white/80 text-xs">Score de Nutrition Canine</p>
+                            </div>
+                            <button
+                                onClick={() => setStep('database')}
+                                className="bg-white/20 px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/30 transition-colors"
+                            >
+                                📊 Base ({productDatabase.length})
+                            </button>
+                        </div>
+                    </header>
+
+                    <main className="px-4 py-6 max-w-2xl mx-auto">
+                        {error && (
+                            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm">
+                                {error}
+                            </div>
+                        )}
+
+                        {/* Home Screen */}
+                        {step === 'home' && (
+                            <div className="space-y-4">
+                                <div className="bg-white rounded-2xl card-shadow p-6">
+                                    <h2 className="text-lg font-bold mb-4 text-gray-800">Scanner un produit</h2>
+                                    
+                                    {/* Barcode Input */}
+                                    <div className="mb-4">
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Code-barres</label>
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="text"
+                                                placeholder="Scanner ou entrer le code-barres"
+                                                className="flex-1 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
+                                            />
+                                            <button className="bg-purple-100 text-purple-600 px-4 rounded-lg">
+                                                📷
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Product Name */}
+                                    <div className="mb-4">
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Nom du produit</label>
+                                        <input
+                                            type="text"
+                                            placeholder="Ex: Croquettes Poulet & Riz"
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
+                                            onChange={(e) => updateField('product_name', e.target.value)}
+                                        />
+                                    </div>
+
+                                    {/* Image Upload */}
+                                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-500 transition-colors cursor-pointer mb-4">
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleImageUpload}
+                                            className="hidden"
+                                            id="fileInput"
+                                        />
+                                        <label htmlFor="fileInput" className="cursor-pointer">
+                                            <div className="text-5xl mb-3">📷</div>
+                                            <p className="text-gray-600">Prendre une photo de l'étiquette</p>
+                                        </label>
+                                    </div>
+
+                                    {imageData && (
+                                        <div className="mb-4">
+                                            <img src={imageData} alt="Uploaded" className="w-full rounded-lg shadow-md" />
+                                            <button
+                                                onClick={analyzeImage}
+                                                disabled={loading}
+                                                className="mt-3 w-full bg-purple-600 text-white py-4 rounded-xl font-semibold hover:bg-purple-700 transition-colors disabled:bg-gray-400 text-lg"
+                                            >
+                                                {loading ? '⏳ Analyse...' : '🔍 Analyser'}
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <button
+                                    onClick={() => setStep('manual')}
+                                    className="w-full bg-white rounded-2xl card-shadow p-6 text-left hover:bg-gray-50 transition-colors"
+                                >
+                                    <div className="flex items-center gap-4">
+                                        <div className="text-3xl">✏️</div>
+                                        <div>
+                                            <h3 className="font-bold text-gray-800">Saisie manuelle</h3>
+                                            <p className="text-gray-500 text-sm">Entrer les données nutritionnelles</p>
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Manual Entry */}
+                        {step === 'manual' && (
+                            <div className="bg-white rounded-2xl card-shadow p-6">
+                                <h2 className="text-lg font-bold mb-4 text-gray-800">Saisie manuelle</h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Nom du produit</label>
+                                        <input
+                                            type="text"
+                                            value={editedData.product_name || ''}
+                                            onChange={(e) => updateField('product_name', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Marque</label>
+                                        <input
+                                            type="text"
+                                            value={editedData.brand || ''}
+                                            onChange={(e) => updateField('brand', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Code-barres</label>
+                                        <input
+                                            type="text"
+                                            value={editedData.barcode || ''}
+                                            onChange={(e) => updateField('barcode', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Protéines % *</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.proteins || ''}
+                                                onChange={(e) => updateField('proteins', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Lipides % *</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.lipids || ''}
+                                                onChange={(e) => updateField('lipids', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Calcium % *</label>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                value={editedData.calcium || ''}
+                                                onChange={(e) => updateField('calcium', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Phosphore % *</label>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                value={editedData.phosphorus || ''}
+                                                onChange={(e) => updateField('phosphorus', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Fibres %</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.fibers || ''}
+                                                onChange={(e) => updateField('fibers', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Humidité %</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.moisture || ''}
+                                                onChange={(e) => updateField('moisture', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Ingrédients</label>
+                                        <textarea
+                                            value={editedData.ingredients || ''}
+                                            onChange={(e) => updateField('ingredients', e.target.value)}
+                                            rows={3}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            placeholder="Liste des ingrédients..."
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-3 mt-6">
+                                    <button
+                                        onClick={() => setStep('home')}
+                                        className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                                    >
+                                        ← Retour
+                                    </button>
+                                    <button
+                                        onClick={calculateScore}
+                                        disabled={loading}
+                                        className="flex-1 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors disabled:bg-gray-400"
+                                    >
+                                        {loading ? '⏳' : 'Calculer'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Edit Screen */}
+                        {step === 'edit' && (
+                            <div className="bg-white rounded-2xl card-shadow p-6">
+                                <h2 className="text-lg font-bold mb-4 text-gray-800">Vérifier les données</h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Nom du produit</label>
+                                        <input
+                                            type="text"
+                                            value={editedData.product_name || ''}
+                                            onChange={(e) => updateField('product_name', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Code-barres</label>
+                                        <input
+                                            type="text"
+                                            value={editedData.barcode || ''}
+                                            onChange={(e) => updateField('barcode', e.target.value)}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Protéines %</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.proteins || ''}
+                                                onChange={(e) => updateField('proteins', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Lipides %</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.lipids || ''}
+                                                onChange={(e) => updateField('lipids', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Calcium %</label>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                value={editedData.calcium || ''}
+                                                onChange={(e) => updateField('calcium', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Phosphore %</label>
+                                            <input
+                                                type="number"
+                                                step="0.01"
+                                                value={editedData.phosphorus || ''}
+                                                onChange={(e) => updateField('phosphorus', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Fibres %</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.fibers || ''}
+                                                onChange={(e) => updateField('fibers', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Humidité %</label>
+                                            <input
+                                                type="number"
+                                                step="0.1"
+                                                value={editedData.moisture || ''}
+                                                onChange={(e) => updateField('moisture', parseFloat(e.target.value))}
+                                                className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Ingrédients</label>
+                                        <textarea
+                                            value={editedData.ingredients || ''}
+                                            onChange={(e) => updateField('ingredients', e.target.value)}
+                                            rows={3}
+                                            className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-3 mt-6">
+                                    <button
+                                        onClick={() => setStep('home')}
+                                        className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                                    >
+                                        ← Retour
+                                    </button>
+                                    <button
+                                        onClick={calculateScore}
+                                        disabled={loading}
+                                        className="flex-1 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors disabled:bg-gray-400"
+                                    >
+                                        {loading ? '⏳' : 'Calculer'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Result Screen */}
+                        {step === 'result' && scoreResult && (
+                            <div className="space-y-4">
+                                <div className="bg-white rounded-2xl card-shadow p-6">
+                                    <div className="text-center">
+                                        <div className={`inline-block px-4 py-2 rounded-full text-xl font-bold mb-3 ${getRatingColor(scoreResult.rating)}`}>
+                                            {scoreResult.rating}
+                                        </div>
+                                        <div className="text-5xl font-bold text-gray-800 mb-2">
+                                            {scoreResult.snc_score}/100
+                                        </div>
+                                        <div className="text-3xl mb-3">{getRatingStars(scoreResult.snc_score)}</div>
+                                        <p className="text-gray-600 text-sm">
+                                            {editedData.product_name || 'Produit'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-2xl card-shadow p-6">
+                                    <h3 className="font-bold mb-4 text-gray-800">Détail du score</h3>
+                                    <div className="space-y-3">
+                                        {Object.entries(scoreResult.components).map(([key, value]) => (
+                                            <div key={key} className="flex items-center">
+                                                <div className="w-32 text-xs font-medium text-gray-700 capitalize">
+                                                    {key.replace('_', ' ')}
+                                                </div>
+                                                <div className="flex-1 bg-gray-200 rounded-full h-3 mx-3">
+                                                    <div
+                                                        className="bg-purple-600 h-3 rounded-full transition-all"
+                                                        style={{ width: `${(value / 19) * 100}%` }}
+                                                    />
+                                                </div>
+                                                <div className="w-12 text-right font-semibold text-sm">
+                                                    {value.toFixed(1)}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="bg-white rounded-2xl card-shadow p-6">
+                                    <h3 className="font-bold mb-4 text-gray-800">Exporter</h3>
+                                    <button
+                                        onClick={exportToExcel}
+                                        disabled={loading}
+                                        className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:bg-gray-400 mb-3"
+                                    >
+                                        📊 Exporter ce produit (Excel)
+                                    </button>
+                                </div>
+
+                                <button
+                                    onClick={() => setStep('home')}
+                                    className="w-full bg-purple-600 text-white py-4 rounded-xl font-semibold hover:bg-purple-700 transition-colors"
+                                >
+                                    Scanner un autre produit
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Database Screen */}
+                        {step === 'database' && (
+                            <div className="space-y-4">
+                                <div className="bg-white rounded-2xl card-shadow p-6">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h2 className="text-lg font-bold text-gray-800">Base de données</h2>
+                                        <button
+                                            onClick={exportDatabaseToExcel}
+                                            disabled={loading || productDatabase.length === 0}
+                                            className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:bg-gray-400"
+                                        >
+                                            📊 Exporter tout
+                                        </button>
+                                    </div>
+                                    
+                                    {productDatabase.length === 0 ? (
+                                        <p className="text-gray-500 text-center py-8">
+                                            Aucun produit dans la base de données
+                                        </p>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {productDatabase.map((product) => (
+                                                <div key={product.id} className="border border-gray-200 rounded-lg p-4">
+                                                    <div className="flex items-center justify-between mb-2">
+                                                        <h3 className="font-semibold text-gray-800">
+                                                            {product.product_name || 'Produit sans nom'}
+                                                        </h3>
+                                                        <div className={`px-3 py-1 rounded-full text-xs font-bold ${getRatingColor(product.rating)}`}>
+                                                            {product.snc_score}/100
+                                                        </div>
+                                                    </div>
+                                                    {product.barcode && (
+                                                        <p className="text-gray-500 text-sm mb-2">
+                                                            Code: {product.barcode}
+                                                        </p>
+                                                    )}
+                                                    <p className="text-gray-600 text-sm">
+                                                        {product.rating} {getRatingStars(product.snc_score)}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <button
+                                    onClick={() => setStep('home')}
+                                    className="w-full bg-purple-600 text-white py-4 rounded-xl font-semibold hover:bg-purple-700 transition-colors"
+                                >
+                                    ← Retour à l'accueil
+                                </button>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Bottom Navigation */}
+                    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3">
+                        <div className="flex justify-around max-w-2xl mx-auto">
+                            <button
+                                onClick={() => setStep('home')}
+                                className={`flex flex-col items-center ${step === 'home' ? 'text-purple-600' : 'text-gray-400'}`}
+                            >
+                                <span className="text-2xl">🏠</span>
+                                <span className="text-xs mt-1">Accueil</span>
+                            </button>
+                            <button
+                                onClick={() => setStep('database')}
+                                className={`flex flex-col items-center ${step === 'database' ? 'text-purple-600' : 'text-gray-400'}`}
+                            >
+                                <span className="text-2xl">📊</span>
+                                <span className="text-xs mt-1">Base</span>
+                            </button>
+                            <button
+                                onClick={() => setStep('manual')}
+                                className={`flex flex-col items-center ${step === 'manual' ? 'text-purple-600' : 'text-gray-400'}`}
+                            >
+                                <span className="text-2xl">✏️</span>
+                                <span className="text-xs mt-1">Saisie</span>
+                            </button>
+                        </div>
+                    </nav>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

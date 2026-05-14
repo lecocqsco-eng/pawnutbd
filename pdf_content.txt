@@ -1,0 +1,1059 @@
+
+--- Page 1 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 1   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Pawnut
+Score de Nutrition Canine (SNC)
+Comment les scores sont calculés — Méthodologie & Formules
+Ce document explique de manière complète et transparente comment l'application Pawnut calcule le Score
+de Nutrition Canine (SNC) de chaque aliment pour chien. Il présente à la fois la justification scientifique de
+chaque critère et les formules exactes utilisées dans l'algorithme de production.
+Version 2.0 — Avril 2026 · IA : Gemini 2.0 Flash (Google AI — gratuit)
+Référentiels scientifiques FEDIAF
+2024 · NRC 2006 AAFCO 2023 ·
+WSAVA 2011 Atwater · INRAE 2020
+Portée Aliments complets canins
+Friandises et compléments Toutes
+races adultes
+Usage Outil d'aide à la nutrition Grand
+public Non médical
+
+--- Page 2 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 2   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Sommaire
+1. Principes fondamentaux
+2. Vue d'ensemble — Les 10 composantes du score
+3. La formule finale
+4. Étape 1 — Calcul de l'énergie métabolisable (EM)
+5. Étape 2 — Analyse IA des ingrédients par Gemini
+6. Étape 3 — Calcul des composantes
+6.1 Protéines — 18 pts
+6.2 Lipides — 8 pts
+6.3 Acides gras essentiels — 10 pts
+6.4 Glucides et fibres — 5 pts
+6.5 Minéraux et ratio Ca:P — 15 pts
+6.6 Oligo-éléments — 9 pts
+6.7 Vitamines — 6 pts
+6.8 Qualité des ingrédients — 19 pts
+6.9 Densité énergétique — 5 pts
+6.10 Teneur en eau — 5 pts
+7. Étape 4 — Pénalités globales
+8. Étape 5 — Score de fiabilité
+9. Système de disqualification
+10. Exemple de calcul complet
+11. Limites et perspectives
+12. Bibliographie
+
+--- Page 3 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 3   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+1. Principes fondamentaux
+Le Score de Nutrition Canine (SNC) est un indice composite sur 100 points qui évalue la qualité nutritionnelle d'un
+aliment commercial pour chien adulte. Il s'inspire du Nutri-Score en nutrition humaine, tout en s'appuyant exclusivement
+sur les normes vétérinaires internationales (FEDIAF 2024, NRC 2006, WSAVA 2011).
+I Basé sur les données probantes
+Chaque seuil et chaque plage optimale provient des référentiels scientifiques reconnus (FEDIAF 2024 pour l'Europe,
+NRC 2006 pour les besoins fondamentaux).
+II Semi-multiplicatif, pas purement additif
+Le score final est le produit du score brut, d'un facteur de pénalité et d'un facteur de fiabilité. Un déséquilibre majeur
+impacte le score global, pas seulement sa composante.
+I Données manquantes = pénalité, jamais un bonus
+Une donnée absente donne 0 point si elle est critique (protéines, calcium, phosphore) ou 50% du maximum si elle est
+secondaire (vitamines, oligo-éléments). Elle n'est jamais remplacée par une valeur moyenne qui ferait monter le score.
+I IA pour la qualité des ingrédients
+L'analyse qualitative des ingrédients (source protéique, splitting, transformation, additifs) est réalisée par Gemini 2.0
+Flash — un modèle IA entraîné sur des millions d'étiquettes alimentaires, capable de détecter des patterns
+imperceptibles par règles simples.
+I Outil d'aide à la nutrition — non médical
+Le SNC guide les choix nutritionnels des propriétaires. Il ne se substitue pas à l'avis d'un vétérinaire et ne prend pas en
+compte les pathologies individuelles.
+
+--- Page 4 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 4   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+2. Vue d'ensemble — Les 10 composantes du score
+Le score brut est la somme de 10 composantes indépendantes. Chacune évalue une dimension nutritionnelle différente.
+§
+Composante
+Ce qui est évalué
+Max
+Données nécessaires
+6.1
+Protéines
+Quantité + qualité source + digestibilité
+18 pts
+Protéines % (étiquette) +
+analyse IA
+6.2
+Lipides
+Quantité optimale
+8 pts
+Lipides % (étiquette)
+6.3
+Acides gras
+LA, ALA, EPA+DHA, ratio Ω6:Ω3
+10 pts
+Acides gras % (rarement
+déclarés)
+6.4
+Glucides/Fibres
+Teneur en glucides + fibres
+5 pts
+Fibres % + calcul ENA
+6.5
+Minéraux Ca:P
+Calcium, Phosphore, ratio, Na, K, Mg
+15 pts
+Ca, P % (étiquette)
+6.6
+Oligo-éléments
+Zinc, Fer, Cuivre, Sélénium, Iode
+9 pts
+mg/kg (rarement déclarés)
+6.7
+Vitamines
+Vitamine D3, A, E
+6 pts
+UI/kg, mg/kg (rarement
+déclarés)
+6.8
+Qualité ingrédients
+Source protéique, splitting, transformation, additifs
+19 pts
+Liste ingrédients → Gemini
+IA
+6.9
+Densité
+énergétique
+EM adaptée au type d'aliment
+5 pts
+EM kcal/kg (calculée ou
+déclarée)
+6.10
+Teneur en eau
+Hydratation favorisée
+5 pts
+Humidité % (étiquette)
+TOTAL
+100 pts
+I La composante Qualité des ingrédients (19 pts) est la plus importante. Elle est entièrement évaluée par l'IA Gemini à
+partir de la liste des ingrédients photographiée ou saisie. C'est elle qui détecte le splitting, les additifs problématiques et la
+qualité réelle de la source protéique.
+3. La formule finale
+Le score final n'est pas simplement la somme des composantes. Il est modulé par deux facteurs multiplicatifs qui
+reflètent la qualité globale de l'aliment et la fiabilité des données disponibles.
+SNC_final = min(S_brut × F_pénalité, 100) × F_fiabilité Avec : S_brut = somme des 10 composantes
+(0 à 100) F_pénalité = max(0,50 ; 1 - Σ pénalités) (0,50 à 1,00) F_fiabilité = 0,70 + 0,30 × (R /
+100) (0,70 à 1,00) Si DISQUALIFICATION → SNC_final = 0 (toujours, quelles que soient les autres
+valeurs)
+Situation
+S_brut
+F_pén
+F_fid
+Score final
+Mention
+Produit excellent, données complètes
+88
+1,00
+1,00
+88,0
+####I TRÈS BON
+Produit correct, splitting détecté
+72
+0,92
+0,95
+63,0
+###II CORRECT
+Peu de données déclarées (Ca, P
+absent)
+65
+1,00
+0,78
+50,7
+##III MÉDIOCRE
+Substance toxique détectée
+n/a
+n/a
+n/a
+0
+ DISQUALIFIÉ
+
+--- Page 5 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 5   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Score final
+Étoiles
+Mention
+Interprétation
+90 – 100
+#####
+EXCELLENT
+Profil nutritionnel optimal, transparence totale
+75 – 89
+####I
+TRÈS BON
+Bonne qualité, quelques axes d'amélioration
+60 – 74
+###II
+CORRECT
+Acceptable en usage régulier
+45 – 59
+##III
+MÉDIOCRE
+Qualité insuffisante, à limiter
+30 – 44
+#IIII
+INSUFFISANT
+Nombreuses lacunes nutritionnelles
+0 – 29
+
+DANGEREUX
+Score forcé à 0 — risque avéré
+
+--- Page 6 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 6   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+4. Étape 1 — Calcul de l'énergie métabolisable (EM)
+Avant tout calcul, chaque nutriment est converti en g/1000 kcal d'énergie métabolisable. Cela permet de comparer
+équitablement des aliments avec des teneurs en eau très différentes (croquettes 8% vs pâtée 78%).
+Trois sources d'EM, par ordre de priorité
+Priorité
+Condition
+Formule
+Précision
+1 —
+Déclarée
+EM inscrite sur l'étiquette
+em = EM_déclarée / 10 (kcal/100g)
+Maximale
+2 —
+Atwater
+Protéines ET lipides
+disponibles
+ENA = 100 − prot − lip − fibres* − humidité* −
+cendres* em = (prot×3,5 + lip×8,5 + ENA×3,5) /
+100 * valeur par défaut si absent : fibres=3,
+hum=10 (sec)/78 (humide), cendres=7
+Bonne
+3 — Défaut
+FEDIAF
+Protéines ou lipides
+manquants
+em = 8,5 kcal/100g (humide) em = 35,0
+kcal/100g (sec)
+Estimée
+Conversions vers g/1000 kcal
+Macronutriments (%, étiquette) : nutriment_g1000 = nutriment_pct / em × 10 Oligo-éléments (mg/kg,
+étiquette) : nutriment_mg1000 = nutriment_mg_kg / 10 / em × 10 Vitamine D3 (UI/kg → µg/1000 kcal)
+: vitD_ug1000 = UI_kg × 0,025 / em / 10 [1 UI = 0,025 µg cholécalciférol] Vitamine A (UI/kg →
+µg/1000 kcal) : vitA_ug1000 = UI_kg × 0,3 / em / 10 [1 UI = 0,3 µg rétinol] Sodium (% → mg/1000
+kcal) : Na_mg1000 = sodium_pct × 1000 / em × 10
+5. Étape 2 — Analyse IA des ingrédients par Gemini
+L'application envoie deux requêtes successives à Gemini 2.0 Flash (Google AI, gratuit jusqu'à 1 500 requêtes/jour). Le
+scoring numérique reste entièrement local.
+Appel
+Input
+Données extraites pour le score
+Appel 1 OCR
+Étiquette
+Photo de l'étiquette + saisie
+manuelle éventuelle
+Liste des ingrédients (ordre exact), protéines %, lipides %, fibres %,
+cendres %, humidité %, calcium %, phosphore %, sodium %, zinc
+mg/kg, fer mg/kg, cuivre mg/kg, vitamine D3 UI/kg, vitamine A UI/kg,
+vitamine E mg/kg, LA %, ALA %, EPA+DHA %, EM kcal/kg
+Appel 2
+Qualité
+ingrédients
+Liste des ingrédients extraite
+(texte)
+protein_category, protein_quality_score (0-5), protein_cde (0,60–0,92),
+transformation_score (0-4), splitting_detected, splitting_source,
+carb_first_position, has_BHA_BHT, has_artificial_colors,
+has_natural_antioxidants, has_added_sugars, has_carrageenan,
+has_artificial_flavors, toxic_detected[], issues[], positives[], notes
+Catégories de source protéique reconnues par l'IA
+Catégorie Gemini
+Exemples
+Score qualité /5
+CDE*
+Ref
+hydrolysat_named
+Hydrolysat de saumon
+4 – 5
+0,92
+Boo et al., 2020
+deshydrate_named
+Farine de poulet, saumon
+déshydraté
+4 – 5
+0,84–0,8
+8
+Hendriks 2002
+farine_named
+Farine de bœuf (espèce
+nommée)
+3 – 4
+0,84
+Carciofi 2009
+
+--- Page 7 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 7   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Catégorie Gemini
+Exemples
+Score qualité /5
+CDE*
+Ref
+frais_named
+Poulet frais, saumon frais
+3
+0,82
+Estimation
+multi_source
+Farine de volailles, protéines
+animales
+2 – 3
+0,76
+Hendriks 2002
+vegetal_dominant
+Pois, soja, gluten de blé
+1 – 2
+0,60–0,6
+8
+Carciofi 2008
+byproduct
+Sous-produits non spécifiés
+1 – 2
+0,60
+NRC 2006 p.98
+unknown
+Source non identifiable
+0
+0,60
+—
+* CDE = Coefficient de Digestibilité Estimé (voir §6.1)
+
+--- Page 8 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 8   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+6. Étape 3 — Calcul des 10 composantes
+Chaque composante utilise une interpolation linéaire entre une valeur minimale absolue et une plage optimale. Voici la
+formule générique :
+Si val < min_abs ou val > max_abs → 0 pt Si opt_min ≤ val ≤ opt_max → pts_max (score optimal) Si
+val < opt_min → (val − min_abs) / (opt_min − min_abs) × pts_max Si val > opt_max → (1 − (val −
+opt_max) / (max_abs − opt_max)) × pts_max
+I Règle des données manquantes : Si une donnée CRITIQUE est absente → score = 0 sur cette composante. Si une
+donnée SECONDAIRE est absente → score = 50% du max (neutre). Une donnée absente ne peut jamais améliorer le score.
+6.1 — Protéines brutes
+18 pts pts
+C'est la composante la plus importante. Elle combine trois dimensions : la quantité réelle de protéines, la qualité de leur
+source et leur digestibilité estimée.
+A — Quantité : 8 pts (CRITIQUE)
+prot_g = protéines_pct / em × 10 [g/1000 kcal] Si protéines non déclarées → 0 pt (donnée
+CRITIQUE) Plage optimale FEDIAF 2024 : 25 – 50 g/1000 kcal val < 20 ou val > 90 → 0 pt 25 ≤ val ≤
+50 → 8 pts (optimal) 20 ≤ val < 25 → (val−20) / 5 × 8 50 < val ≤ 90 → (1 − (val−50) / 40) × 8
+Réf : FEDIAF 2024 Table 1 — Protéines brutes min 22 g/1000 kcal, moyenne 65 g/1000 kcal
+B — Qualité de la source protéique : 5 pts (fourni par Gemini)
+score_qualité = min(5, max(0, qual.protein_quality_score)) Gemini évalue la source protéique principale et attribue un
+score 0-5 basé sur sa traçabilité, sa concentration et ses acides aminés.
+Réf : WSAVA 2011 — "The first ingredient should be a named animal protein source"
+C — Digestibilité proxy : 5 pts
+score_dig = ((CDE − 0,60) / 0,32) × 5 Le CDE (Coefficient de Digestibilité Estimé) est fourni par
+Gemini selon la catégorie de source protéique (tableau §5). Exemples : Hydrolysat (CDE=0,92) →
+5,0 / 5 pts Farine de saumon (CDE=0,84) → 3,75 / 5 pts Protéines de pois (CDE=0,65)→ 0,78 / 5
+pts
+Réf : Hendriks et al. 2002 ; Carciofi et al. 2008, 2009 ; Boo et al. 2020
+6.2 — Lipides bruts
+8 pts pts
+Les lipides fournissent la densité énergétique la plus élevée et sont vecteurs des vitamines liposolubles A, D, E, K. Un
+excès favorise l'obésité ; une carence compromet la santé cutanée et l'immunité.
+lip_g = lipides_pct / em × 10 [g/1000 kcal] Si lipides non déclarés → 0 pt (donnée CRITIQUE)
+min_abs=13,8 opt_min=20 opt_max=40 max_abs=82,5 pts_max=8
+Réf : FEDIAF 2024 Table 1 — Lipides min 13,8 g/1000 kcal ; NRC 2006 p.110
+6.3 — Acides gras essentiels
+10 pts pts
+Les AGE ne peuvent pas être synthétisés par le chien. Ils jouent un rôle central dans l'inflammation, l'immunité et la santé
+cutanée. Ces données sont rarement déclarées sur les étiquettes basiques (neutre à 50% si absent).
+
+--- Page 9 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 9   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Acide gras
+Pts
+max
+Si absent
+min_ab
+s
+opt_min
+opt_ma
+x
+max_ab
+s
+Réf
+LA (Oméga-6)
+3
+1,5 pts
+2,8 g
+3,3 g
+8,0 g
+16,3 g
+FEDIAF 2024
+ALA (Oméga-3)
+2
+1,0 pt
+0,11 g
+0,20 g
+1,5 g
+3,0 g
+FEDIAF 2024
+EPA + DHA
+3
+1,5 pts
+0,11 g
+0,30 g
+2,0 g
+2,8 g
+NRC 2006
+Ratio Ω6:Ω3
+2
+1,0 pt
+(neutre)
+—
+4:1
+10:1
+—
+FEDIAF §4.5
+Calcul du ratio Ω6:Ω3 : ratio = LA / (ALA + EPA+DHA) 4 ≤ ratio ≤ 10 → 2 pts (optimal FEDIAF
+2024) 3 ≤ ratio ≤ 15 → 1 pt (acceptable NRC 2006) ratio < 3 ou > 15 → 0 pt ratio > 20 → 0 pt +
+pénalité globale −10%
+6.4 — Glucides et fibres
+5 pts pts
+Le chien ne présente pas de besoin minimum en glucides (NRC 2006, Chap. 6). Les glucides sont évalués via les ENA
+(Extraits Non Azotés). La pénalisation porte sur la quantité via ce critère, et sur la qualité (splitting, ultra-transformation)
+via §6.8.
+ENA (%) = max(0 ; 100 − prot − lip − fibres − humidité − cendres) (valeurs par défaut si absent :
+fibres=3, hum=10 ou 78, cendres=7) Score ENA (2 pts max) : ENA ≤ 25% → 2,0 pts ENA ≤ 40% → 1,5
+pt ENA ≤ 55% → 1,0 pt ENA ≤ 65% → 0,5 pt ENA > 65% → 0 pt + alerte 'glucides dominants' prot ou
+lip absent → 1,0 pt (neutre) Score Fibres (3 pts max — SECONDAIRE) : Si absent : 1,5 pt (50% du
+max) Si déclaré : min_abs=0,5 opt_min=1,5 opt_max=4,0 max_abs=8,0 pts_max=3
+Réf : NRC 2006, Chapter 6 ; FEDIAF 2024 recommande 1–5% fibres pour la santé du transit
+
+--- Page 10 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 10   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+6.5 — Minéraux et ratio Ca:P
+15 pts pts
+I DISQUALIFICATION automatique si ratio Ca:P < 0,6 ou > 3,0 DISQUALIFICATION automatique si calcium > 6,0 g/1000
+kcal Dans les deux cas : score global forcé à 0
+Minéral
+Pts
+Criticité
+min_ab
+s
+opt_min
+opt_max
+max_abs
+Si absent
+Calcium (Ca)
+4 pts
+CRITIQUE
+0,5 g
+1,0 g
+2,5 g
+4,5 g
+0 pt
+Phosphore
+(P)
+3 pts
+CRITIQUE
+0,5 g
+0,75 g
+1,5 g
+4,0 g
+0 pt
+Ratio Ca:P
+4 pts
+CRITIQUE
+—
+1,2
+1,8
+—
+0 pt si Ca ou P
+absent
+Sodium (Na)
+1 pt
+SECONDAI
+RE
+75 mg
+200 mg
+500 mg
+1000 mg
+0,5 pt
+Potassium
+(K)
+2 pts
+ABSENT
+—
+—
+—
+—
+1,0 pt fixe (neutre)
+Magnésium
+(Mg)
+1 pt
+ABSENT
+—
+—
+—
+—
+0,5 pt fixe (neutre)
+Calcul ratio Ca:P : ratio = Ca_g / P_g 1,2 ≤ ratio ≤ 1,8 → 4 pts (optimal NRC 2006) 1,0 ≤ ratio <
+1,2 → 3 pts (ou 1,8 < ratio ≤ 2,0) 0,8 ≤ ratio < 1,0 → 1 pt (ou 2,0 < ratio ≤ 2,5) + alerte ratio
+< 0,6 ou > 3,0→ DISQUALIFICATION Sodium > 700 mg/1000 kcal → alerte + pénalité globale −8%
+Réf : NRC 2006, p. 145 — "Ratios below 1:1 or above 2:1 are associated with significant bone pathology"
+6.6 — Oligo-éléments
+9 pts — SEC
+ONDAIRE
+pts
+Ces données sont rarement déclarées sur les étiquettes basiques. Quand elles sont absentes, chaque oligo-élément
+reçoit 50% du score maximum (neutre).
+Oligo-élément
+Pts
+Si
+absent
+min
+opt_min
+opt_max
+max
+Réf
+Zinc (Zn)
+3
+1,5 pt
+12 µg
+15 µg
+50 µg
+100
+µg
+FEDIAF 2024
+Fer (Fe)
+2
+1,0 pt
+5 µg
+7,5 µg
+40 µg
+80 µg
+FEDIAF 2024
+Cuivre (Cu)
+2
+1,0 pt
+1 µg
+1,5 µg
+7,5 µg
+25 µg
+FEDIAF 2024
+Sélénium + Iode
+2
+1,0 pt fixe
+—
+—
+—
+—
+FEDIAF 2024
+Unités : µg/1000 kcal après conversion depuis mg/kg ou µg/kg de l'étiquette
+6.7 — Vitamines
+6 pts — SEC
+ONDAIRE
+pts
+
+--- Page 11 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 11   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+I DISQUALIFICATION si Vitamine D3 > 20 µg/1000 kcal (≈ 800 UI/kg aliment sec) Risque d'hypercalcémie et calcification
+des tissus mous — NRC 2006 Upper Limit
+Vitamin
+e
+Pts
+Si
+absent
+min
+opt_min
+opt_max
+max / DQ
+Réf
+D3
+2 pts
+1,0 pt
+1,5 µg
+3,4 µg
+15 µg
+20 µg (DQ)
+NRC 2006
+A
+2 pts
+1,0 pt
+200 µg
+379 µg
+2500 µg
+16 000 µg
+FEDIAF 2024
+E
+2 pts
+1,0 pt
+5 mg
+7,5 mg
+50 mg
+250 mg
+FEDIAF 2024
+Cas spéciaux Vitamine D3 : vitD > 20 µg/1000 kcal → DISQUALIFICATION, score = 0 15 < vitD ≤ 20 →
+score réduit × 0,5 + alerte 'borderline' 1,5 ≤ vitD ≤ 15 → interpolation linéaire normale vitD
+absent → 1,0 pt (50% du max — neutre SECONDAIRE)
+
+--- Page 12 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 12   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+6.8 — Qualité des ingrédients (analyse IA)
+19 pts pts
+C'est la composante la plus importante du score. Elle est entièrement évaluée par Gemini à partir de la liste des
+ingrédients. Elle intègre 6 critères distincts.
+Critère
+Max
+Logique de calcul
+Impact si
+problème
+A — Qualité source
+protéique principale
+5 pts
+score = min(5, max(0, gemini.protein_quality_score))
+Basé sur la traçabilité de l'espèce, la forme (fraîche,
+déshydratée, hydrolysat) et le profil AA
+Perte de 0 à 5 pts
+B — Position des gluci
+des/céréales
+2 pts
+Position ≥ 4 ou absent → 2 pts Position 3 → 1,5 pt
+Position 2 → 0,5 pt Position 1 (1er ingrédient) → 0 pt
+Perte de 0 à 2 pts
+C — Ingredient splitting
+3 pts
+Pas de splitting détecté → 3 pts Splitting détecté → 0 pt
++ pénalité globale −8% (ex : riz + farine de riz + amidon
+de riz dans les 6 premiers)
+Perte de 3 pts +
+pénalité
+D — Niveau de
+transformation
+4 pts
+score = min(4, max(0, gemini.transformation_score)) 0 =
+ultra-transformé (arômes artificiels, glutamate, colorants,
+carraghénane, sirops...) → aussi pénalité globale −10%
+4 = peu transformé (ingrédients naturels identifiables)
+Perte de 0 à 4 pts
++ pénalité
+E — Conservateurs et
+additifs
+3 pts
++1 si absence BHA/BHT (EFSA 2012 — génotoxicité)
++1 si absence colorants artificiels (E102, E110, E124...)
++1 si antioxydants naturels présents (tocophérols,
+romarin)
+Perte de 0 à 3 pts
+F — Absence sucres
+ajoutés
+2 pts
+Pas de sucre ajouté → 2 pts Sucre/saccharose/sirop de
+glucose détecté → 0 pt
+Perte de 2 pts
+I Ingredient splitting : technique marketing consistant à fractionner une même source en plusieurs formes pour la faire
+descendre artificiellement dans la liste (ex : « riz, farine de riz, amidon de riz » représentent en réalité la même source).
+Gemini détecte ces patterns et applique 0 pt sur ce critère + pénalité de −8% sur le score total.
+6.9 — Densité énergétique
+5 pts pts
+Une densité trop faible peut mener à une surconsommation et des apports excessifs en minéraux. Une densité trop
+élevée favorise l'obésité.
+Type d'aliment
+5 pts
+3 pts
+1 pt
+Réf
+Croquettes (sec)
+3 200 – 4 200 kcal/kg
+2 800 – 4 600 kcal/kg
+Hors
+plage
+NRC 2006
+Pâtée (humide)
+800 – 1 500 kcal/kg
+600 – 1 800 kcal/kg
+Hors
+plage
+FEDIAF 2024
+Semi-humide / Friandise
+Score fixe : 3 pts
+—
+—
+FEDIAF 2024
+6.10 — Teneur en eau
+5 pts pts
+Le chien compense naturellement peu son déficit hydrique par la boisson. Une alimentation riche en eau réduit le risque
+de cristaux urinaires et favorise la satiété.
+
+--- Page 13 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 13   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Humidité ≥ 70% → 5 pts (aliment humide type pâtée) Humidité ≥ 50% → 4 pts (semi-humide) Humidité
+≥ 10% → 3 pts (croquettes standard) Humidité < 10% → 2 pts (très sec) Humidité non déclarée → 2
+pts (valeur neutre par défaut)
+Réf : WSAVA 2011 ; Buckley et al., 2011, JAVMA — Water intake and urinary tract health
+
+--- Page 14 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 14   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+7. Étape 4 — Pénalités globales
+Les pénalités s'appliquent au score brut total — elles reflètent des déséquilibres dont l'impact biologique dépasse leur
+composante locale. Elles sont cumulables mais leur effet est plafonné à −50%.
+F_pénalité = max(0,50 ; 1 − Σ pénalités) Exemple : splitting (−0,08) + ultra-transformation
+(−0,10) + sodium élevé (−0,08) → Σ = 0,26 → F_pénalité = max(0,50 ; 0,74) = 0,74
+Condition déclenchante
+Pénalité
+Justification scientifique
+Ratio Ca:P < 0,8 ou > 2,5 (borderline avant DQ)
+−10%
+NRC 2006 p.145 — risque osseux
+Protéines < 20 g/1000 kcal
+−10%
+NRC 2006 — minimum absolu
+Sodium > 700 mg/1000 kcal
+−8%
+Brown et al., 2013 — hypertension
+Splitting d'ingrédients détecté
+−8%
+Tromperie sur la composition réelle
+Transformation score = 0 (ultra-transformé)
+−10%
+Adaptation NOVA (Monteiro 2019)
+Protéines végétales dominantes + ENA > 45%
+−8%
+NRC 2006 p.100 — profil AA incomplet
+Fiabilité des données < 30%
+−7%
+Trop peu de données réelles disponibles
+Arômes artificiels détectés
+−4%
+Qualité globale des ingrédients
+Ratio Ω6:Ω3 > 20:1
+−10%
+FEDIAF 2024 §4.5 — inflammation
+Plancher F_pénalité = 0,50
+—
+Le score ne peut être divisé par plus de 2
+8. Étape 5 — Score de fiabilité
+Le score de fiabilité mesure la proportion de données réellement déclarées sur l'étiquette. Plus un fabricant est
+transparent, plus le score final est précis.
+R (%) = (Σ poids des champs déclarés) / 29 × 100 F_fiabilité = 0,70 + 0,30 × (R / 100) R = 0% → F
+= 0,70 (score réduit de 30% — peu de données) R = 50% → F = 0,85 (situation courante sur
+étiquettes basiques) R = 100% → F = 1,00 (transparence totale — aucune réduction)
+Champ de données
+Poids w
+Si absent → impact
+Protéines, Calcium, Phosphore
+3 chacun (total 9)
+0 pt sur leur composante
+(CRITIQUE)
+Lipides, Fibres, Cendres, Humidité, EM
+2 chacun (total 10)
+0 pt ou valeur neutre
+(CRITIQUE/SEC)
+LA, ALA, EPA+DHA, Sodium, Zinc, Fer, Cu, Se, I, Vit D3, Vit
+A, Vit E
+1 chacun (total 12)
+50% du max sur leur composante
+(SECONDAIRE)
+TOTAL
+29
+—
+9. Système de disqualification
+Certaines situations font passer automatiquement le score à 0, quelle que soit la valeur des autres composantes. Elles
+correspondent à des risques vétérinaires avérés.
+
+--- Page 15 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 15   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Cause
+Seuil
+Risque pour le chien
+Référence
+Substance toxique détectée
+(raisins, chocolat, cacao,
+oignons, ail, xylitol, propylène
+glycol, éthanolamine)
+Présence dans la
+liste ingrédients
+Néphrotoxicité, arythmies,
+hypoglycémie aiguë, hépatite
+Gwaltney-Brant 2001,
+Dunayer 2004, Lee 2000,
+EFSA 2021
+Vitamine D3 excessive
+vitD3 > 20 µg/1000
+kcal (≈ 800 UI/kg
+aliment sec)
+Hypercalcémie — calcification
+des tissus mous
+NRC 2006 + FDA
+2018-2020
+Calcium excessif
+Ca > 6,0 g/1000 kcal
+Large dépassement du max
+tolérable FEDIAF (4,5 g)
+FEDIAF 2024
+Ratio Ca:P déséquilibré
+ratio < 0,6 ou > 3,0
+Pathologie osseuse grave,
+hyperparathyroïdie
+NRC 2006 p.145
+I Les disqualifications ne s'activent que si la donnée correspondante est déclarée. Une donnée absente ne peut pas
+déclencher de disqualification.
+
+--- Page 16 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 16   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+10. Exemple de calcul complet
+Produit fictif : « Croquettes BonChien Agneau & Riz »
+Donnée
+Valeur
+Source
+Criticité
+Protéines
+26%
+Étiquette
+CRITIQUE 
+Lipides
+14%
+Étiquette
+CRITIQUE 
+Fibres brutes
+3,5%
+Étiquette
+OK
+Cendres brutes
+7,5%
+Étiquette
+OK
+Humidité
+8%
+Étiquette
+OK
+Énergie
+métabolisable
+Non déclarée
+Calculée Atwater
+Estimée
+Calcium
+Non déclaré
+—
+CRITIQUE  → 0 pt
+Phosphore
+Non déclaré
+—
+CRITIQUE  → 0 pt
+Zinc, Vitamines
+D/A/E
+Non déclarés
+—
+SECONDAIRE → 50%
+chacun
+Ingrédients
+Agneau déshydraté, riz, farine de riz, maïs,
+poulet déshydraté, huile de saumon,
+chicorée, vitamines, minéraux
+Photo → Gemini
+Analysés par IA
+Calcul de l'EM (Atwater) :
+ENA = 100 − 26 − 14 − 3,5 − 8 − 7,5 = 41% EM = (26×3,5 + 14×8,5 + 41×3,5) / 100 = 3,535 kcal/100g
+(= 3 535 kcal/kg)
+Résultat de l'analyse Gemini (appel 2) :
+protein_category = 'deshydrate_named' (agneau déshydraté en 1er) protein_quality_score = 4 / 5
+protein_cde = 0,86 (entre farine nommée et déshydraté) splitting_detected = true (riz + farine de
+riz + maïs dans les 6 premiers) splitting_source = 'riz' carb_first_position = 2 (riz = 2e
+ingrédient) transformation_score = 3 / 4 (huile de saumon, chicorée = positifs) has_BHA_BHT =
+false has_artificial_colors = false has_natural_antioxidants = false has_added_sugars = false
+Scores des 10 composantes :
+Composante
+Calcul détaillé
+Score
+Protéines (18 pts)
+prot_g = 26/3,535×10 = 73,5 g/1000 kcal Quantité :
+(1−(73,5−50)/40)×8 = 3,3 pts Qualité IA : 4,0 pts Digestibilité :
+((0,86−0,60)/0,32)×5 = 4,1 pts
+11,4 / 18
+Lipides (8 pts)
+lip_g = 14/3,535×10 = 39,6 g/1000 kcal → optimal 20–40
+8,0 / 8
+Acides gras (10 pts)
+Tous absents → 1,5 + 1,0 + 1,5 + 1,0 = 5,0 (neutre 50%)
+5,0 / 10
+Glucides/Fibres (5 pts)
+ENA=41% → 1,5 pt + Fibres=3,5% → optimal → 3,0 pts
+4,5 / 5
+Minéraux Ca:P (15 pts)
+Ca absent=0, P absent=0, ratio=0 Na absent=0,5, K=1,0 fixe, Mg=0,5
+fixe
+2,0 / 15
+Oligo-éléments (9 pts)
+Tous absents → 1,5+1,0+1,0+0,5+0,5 = 4,5 (neutre 50%)
+4,5 / 9
+Vitamines (6 pts)
+Toutes absentes → 1,0+1,0+1,0 = 3,0 (neutre 50%)
+3,0 / 6
+
+--- Page 17 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 17   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+Composante
+Calcul détaillé
+Score
+Qualité ingrédients (19 pts)
+sqA=4 + sqB(riz=2e)=0,5 + sqC(splitting)=0 + sqD=3 + sqE=2 +
+sqF=2
+11,5 / 19
+Densité énergétique (5 pts)
+3 535 kcal/kg → plage 3 200–4 200 → optimal
+5,0 / 5
+Teneur en eau (5 pts)
+Humidité=8% déclarée → aliment sec standard
+3,0 / 5
+S_BRUT TOTAL
+57,9 / 100
+Application des facteurs :
+Fiabilité R : Champs réels : prot(3) + lip(2) + fibres(2) + cendres(2) + hum(2) = 9 / 29 R = 9/29
+× 100 = 31% F_fiabilité = 0,70 + 0,30 × 0,31 = 0,793 Pénalités : Splitting détecté → −0,08 Somme
+pénalités = 0,08 F_pénalité = max(0,50 ; 1 − 0,08) = 0,92 Score final : SNC = min(57,9 × 0,92 ;
+100) × 0,793 = min(53,3 ; 100) × 0,793 = 53,3 × 0,793 = 42,3 / 100 → ##III MÉDIOCRE
+Interprétation : Ce produit a une bonne source protéique (agneau déshydraté, bien digestible) et des lipides équilibrés.
+Cependant, le manque de transparence sur le calcium et le phosphore (données critiques non déclarées) génère une perte
+de 13 pts sur les minéraux. Le splitting glucidique (riz, farine de riz, maïs) ajoute une pénalité de −8%. Si le fabricant
+déclarait ses minéraux et supprimait le splitting, ce produit pourrait atteindre 60–65/100.
+
+--- Page 18 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 18   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+11. Limites et perspectives
+• Chien adulte uniquement
+La v2.0 n'est pas validée pour les chiots, chiens seniors, femelles gestantes/allaitantes ou races à besoins particuliers.
+Des ajustements spécifiques sont prévus en v2.1.
+• Digestibilité estimée, non mesurée
+Le CDE est une estimation par catégorie de source fournie par l'IA, basée sur la littérature. Il ne remplace pas une
+mesure in vivo (DIAAS). Précision estimée : ±10%.
+• Données déclarées, non analytiques
+Les valeurs utilisées sont celles déclarées par le fabricant. Des écarts entre déclaration et composition réelle ont été
+documentés (Schauf et al., 2021, J. Anim. Physiol. Nutr.).
+• Qualité photo-dépendante
+La précision de l'OCR dépend de la qualité de la photo. Une étiquette floue ou mal éclairée réduira la fiabilité. En cas de
+doute, la saisie manuelle est recommandée.
+• Variabilité de l'IA
+Gemini peut produire des évaluations légèrement différentes pour le même produit. Cette variabilité est atténuée par le
+prompt structuré (JSON strict, température faible).
+• Non médical
+Le SNC guide les choix nutritionnels des propriétaires. Il ne se substitue pas à l'avis d'un vétérinaire et ne prend pas en
+compte les pathologies, intolérances ou besoins spécifiques de chaque animal.
+
+--- Page 19 ---
+Pawnut — Score de Nutrition Canine (SNC) — Comment les scores sont calculés
+Version 2.0 — Avril 2026   ·   Page 19   ·   www.pawnut.app
+Pawnut  ·  IA : Gemini 2.0 Flash (Google AI — gratuit)
+© 2026 Pawnut
+12. Bibliographie
+Référence
+Citation complète
+[FEDIAF 2024]
+Federation Européenne de l'Industrie des Aliments pour Animaux Familiers. Nutritional Guidelines for
+Complete and Complementary Pet Food. Edition 2024. Brussels.
+[NRC 2006]
+National Research Council. Nutrient Requirements of Dogs and Cats. National Academies Press,
+Washington D.C., 2006. ISBN 978-0-309-08628-8.
+[AAFCO 2023]
+Association of American Feed Control Officials. AAFCO Official Publication 2023. Champaign : AAFCO.
+[WSAVA 2011]
+Freeman L. et al. WSAVA Nutritional Assessment Guidelines. Journal of Small Animal Practice, 2011 ;
+52(7) : 385–396.
+[Hendriks 2002]
+Hendriks W.H. et al. Digestibility of protein and amino acids from various animal-origin ingredients in cats
+and dogs. J. Anim. Physiol. Anim. Nutr. 86(11-12) : 402–413.
+[Carciofi 2008]
+Carciofi A.C. et al. Effects of six carbohydrate sources on dog diet digestibility and post-prandial glucose
+and insulin response. J. Anim. Physiol. Anim. Nutr. 92(3) : 326–336.
+[Carciofi 2009]
+Carciofi A.C. et al. Comparison of micronized whole soybean to common protein sources in dry dog and
+cat diets. Anim. Feed Sci. Technol. 151(3-4) : 251–260.
+[Boo 2020]
+Boo G.H. et al. Digestibility of hydrolysed poultry protein in dogs. J. Anim. Sci. 98(2).
+[Brown 2013]
+Brown S.A. et al. Hypertension in cats and dogs. J. Vet. Intern. Med. 27(3) : 467–473.
+[Gwaltney-Brant
+2001]
+Gwaltney-Brant S.M. et al. Renal failure associated with ingestion of grapes or raisins in dogs. J Am Vet
+Med Assoc 218(10) : 1555–1556.
+[Dunayer 2004]
+Dunayer E.K. Hypoglycemia following canine ingestion of xylitol-containing gum. Vet Hum Toxicol 46(2) :
+87–88.
+[Schauf 2021]
+Schauf S. et al. Effect of dietary raw starch or sugar beet pulp on digestibility in dogs. J. Anim. Physiol.
+Anim. Nutr. 105(1) : 136–148.
+[Lund 2006]
+Lund E.M. et al. Prevalence and risk factors for obesity in adult dogs. Intern. J. Appl. Res. Vet. Med. 4(2) :
+177–186.
+[EFSA 2012]
+EFSA Panel on Food Additives. Scientific Opinion on BHT (E 321). EFSA Journal 2012 ; 10(3) : 2588.
+[EFSA 2021]
+EFSA. Safety of ethanolamine as a feed additive. EFSA Journal 2021 ; 19(1) : 6413.
+[Lee 2000]
+Lee K.W. et al. Hematologic changes after intragastric administration of garlic extract to dogs. Am. J. Vet.
+Res. 61(11) : 1446–1450.
+[INRAE 2020]
+INRAE. Tables de composition des aliments destinés aux animaux d'élevage, 3e éd. Quae, Versailles,
+2020.
+[Monteiro 2019]
+Monteiro C.A. et al. Ultra-processed foods: what they are and how to identify them. Public Health Nutr.
+22(5) : 936–941.
+Pawnut — Score de Nutrition Canine v2.0 — Version 2.0 — Avril 2026
+Moteur IA : Gemini 2.0 Flash (Google AI — gratuit)
+Outil d'aide à la nutrition grand public — Non médical — Ne se substitue pas à l'avis d'un vétérinaire.
+Contact : contact@pawnut.app · www.pawnut.app
